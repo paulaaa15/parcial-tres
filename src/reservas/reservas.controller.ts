@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -43,5 +52,27 @@ export class ReservasController {
   @ApiResponse({ status: 200, description: 'Lista completa de reservas' })
   findAll() {
     return this.reservasService.findAll();
+  }
+
+  @Patch(':id/cancelar')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Rol.USER, Rol.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Cancelar una reserva (Propietario de la reserva o ADMIN)',
+  })
+  @ApiResponse({ status: 200, description: 'Reserva cancelada exitosamente' })
+  @ApiResponse({ status: 400, description: 'La reserva ya está cancelada' })
+  @ApiResponse({ status: 401, description: 'Token no válido o ausente' })
+  @ApiResponse({
+    status: 403,
+    description: 'No tienes permiso para cancelar esta reserva',
+  })
+  @ApiResponse({ status: 404, description: 'Reserva no encontrada' })
+  cancelar(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.reservasService.cancelar(id, user);
   }
 }
